@@ -1,7 +1,7 @@
 use cosmic::app::{Core, Task};
 use cosmic::iced::window::Id;
 use cosmic::iced::{Length, Rectangle};
-use cosmic::iced_runtime::core::window;
+use cosmic::iced::window;
 use cosmic::surface::action::{app_popup, destroy_popup};
 use cosmic::widget::{self, text};
 use cosmic::Element;
@@ -640,6 +640,8 @@ disableautoreconnect=0
                     Message::Surface(destroy_popup(id))
                 } else {
                     Message::Surface(app_popup::<TailscaleApplet>(
+                        // live_settings: no live overrides needed
+                        |_| Default::default(),
                         move |state: &mut TailscaleApplet| {
                             let new_id = Id::unique();
                             state.popup = Some(new_id);
@@ -691,27 +693,30 @@ disableautoreconnect=0
         "".into()
     }
 
-    fn style(&self) -> Option<cosmic::iced_runtime::Appearance> {
+    fn style(&self) -> Option<cosmic::iced::theme::Style> {
         Some(cosmic::applet::style())
     }
 }
 
 impl TailscaleApplet {
-    fn popup_content(&self) -> widget::Column<'_, Message> {
-        use cosmic::iced::widget::{column, container, horizontal_space, row, Space};
+    fn popup_content(&self) -> Element<'_, Message> {
         use cosmic::iced::{Alignment, Color};
+        use cosmic::widget::{container, Column, Row, Space};
+
+        // Full-width flexible spacer used to push row content to one side.
+        let hspace = || Space::new().width(Length::Fill);
 
         let divider = || {
-            container(Space::new(Length::Fill, Length::Fixed(1.0))).style(
-                |theme: &cosmic::Theme| {
+            container(Space::new().width(Length::Fill).height(Length::Fixed(1.0))).class(
+                cosmic::style::iced::Container::custom(|theme: &cosmic::Theme| {
                     let cosmic = theme.cosmic();
-                    container::Style {
+                    cosmic::iced::widget::container::Style {
                         background: Some(cosmic::iced::Background::Color(Color::from(
                             cosmic.palette.neutral_5,
                         ))),
                         ..Default::default()
                     }
-                },
+                }),
             )
         };
 
@@ -721,20 +726,21 @@ impl TailscaleApplet {
         }
 
         // Title row
-        let title_row = row![
-            text::body("Tailscale"),
-            horizontal_space(),
-            widget::button::custom(text::caption("Admin"))
-                .on_press(Message::OpenAdminConsole)
-                .padding([2, 6])
-                .class(cosmic::theme::Button::MenuItem),
-        ]
-        .spacing(8)
-        .align_y(Alignment::Center);
+        let title_row = Row::new()
+            .push(text::body("Tailscale"))
+            .push(hspace())
+            .push(
+                widget::button::custom(text::caption("Admin"))
+                    .on_press(Message::OpenAdminConsole)
+                    .padding([2, 6])
+                    .class(cosmic::theme::Button::MenuItem),
+            )
+            .spacing(8)
+            .align_y(Alignment::Center);
 
         // Status
         let status_text = format!("Status: {}", self.status_message);
-        let mut info_col = column![text::body(status_text)].spacing(2);
+        let mut info_col = Column::new().push(text::body(status_text)).spacing(2);
 
         if self.connected {
             // This Device section
@@ -823,7 +829,10 @@ impl TailscaleApplet {
                 .into()
         };
 
-        let toggle_row = row![text::body("VPN"), horizontal_space(), toggle_btn,]
+        let toggle_row = Row::new()
+            .push(text::body("VPN"))
+            .push(hspace())
+            .push(toggle_btn)
             .spacing(8)
             .align_y(Alignment::Center);
 
@@ -832,7 +841,7 @@ impl TailscaleApplet {
         let total_count = self.peers.len();
         let peers_header = text::body(format!("Peers ({online_count}/{total_count} online)"));
 
-        let mut peers_col = column![peers_header].spacing(2);
+        let mut peers_col = Column::new().push(peers_header).spacing(2);
 
         if self.connected {
             for peer in &self.peers {
@@ -841,16 +850,20 @@ impl TailscaleApplet {
         }
 
         // Bottom actions row
-        let actions_row = row![
-            widget::button::standard("Admin Console").on_press(Message::OpenAdminConsole),
-            horizontal_space(),
-            widget::button::standard("Settings...").on_press(Message::OpenSettings),
-        ]
-        .spacing(8)
-        .align_y(Alignment::Center);
+        let actions_row = Row::new()
+            .push(widget::button::standard("Admin Console").on_press(Message::OpenAdminConsole))
+            .push(hspace())
+            .push(widget::button::standard("Settings...").on_press(Message::OpenSettings))
+            .spacing(8)
+            .align_y(Alignment::Center);
 
         // Assemble
-        let mut content = column![title_row, divider(), info_col, divider(), toggle_row,]
+        let mut content = Column::new()
+            .push(title_row)
+            .push(divider())
+            .push(info_col)
+            .push(divider())
+            .push(toggle_row)
             .spacing(8)
             .padding(12);
 
@@ -860,12 +873,12 @@ impl TailscaleApplet {
 
         content = content.push(divider()).push(actions_row);
 
-        content
+        content.into()
     }
 
     fn peer_row(&self, peer: &PeerInfo) -> Element<'_, Message> {
-        use cosmic::iced::widget::{column, row};
         use cosmic::iced::Alignment;
+        use cosmic::widget::{Column, Row};
 
         let ip_str = peer.tailscale_ips.first().cloned().unwrap_or_default();
         let dns_display = peer.dns_display();
@@ -893,7 +906,10 @@ impl TailscaleApplet {
             format!("  {ip_str}")
         };
 
-        let mut peer_col = column![text::caption(name_label), text::caption(ip_label),].spacing(0);
+        let mut peer_col = Column::new()
+            .push(text::caption(name_label))
+            .push(text::caption(ip_label))
+            .spacing(0);
 
         if peer.exit_node {
             peer_col = peer_col.push(text::caption("  Exit node (active)"));
@@ -1009,11 +1025,11 @@ impl TailscaleApplet {
             if buttons.is_empty() {
                 peer_btn
             } else {
-                let mut buttons_row = row![].spacing(4).align_y(Alignment::Center);
+                let mut buttons_row = Row::new().spacing(4).align_y(Alignment::Center);
                 for btn in buttons {
                     buttons_row = buttons_row.push(btn);
                 }
-                column![peer_btn, buttons_row].spacing(2).into()
+                Column::new().push(peer_btn).push(buttons_row).spacing(2).into()
             }
         } else {
             peer_btn
@@ -1032,9 +1048,11 @@ impl TailscaleApplet {
             .into()
     }
 
-    fn cred_dialog_view<'a>(&'a self, dialog: &'a CredDialog) -> widget::Column<'a, Message> {
-        use cosmic::iced::widget::{column, horizontal_space, row};
+    fn cred_dialog_view<'a>(&'a self, dialog: &'a CredDialog) -> Element<'a, Message> {
         use cosmic::iced::Alignment;
+        use cosmic::widget::{Column, Row, Space};
+
+        let hspace = || Space::new().width(Length::Fill);
 
         let title = format!("{} Connect", dialog.service.label());
         let host_label = dialog.dns_name.clone();
@@ -1044,38 +1062,42 @@ impl TailscaleApplet {
             .width(Length::Fill)
             .into();
 
-        let mut content = column![
-            text::body(title),
-            text::caption(host_label),
-            row![text::caption("Username"), username_input]
-                .spacing(8)
-                .align_y(Alignment::Center),
-        ]
-        .spacing(8)
-        .padding(12);
+        let mut content = Column::new()
+            .push(text::body(title))
+            .push(text::caption(host_label))
+            .push(
+                Row::new()
+                    .push(text::caption("Username"))
+                    .push(username_input)
+                    .spacing(8)
+                    .align_y(Alignment::Center),
+            )
+            .spacing(8)
+            .padding(12);
 
         // Remember checkbox
         let remember: Element<Message> = widget::toggler(dialog.remember)
             .on_toggle(Message::CredRemember)
             .into();
         content = content.push(
-            row![text::caption("Remember"), remember]
+            Row::new()
+                .push(text::caption("Remember"))
+                .push(remember)
                 .spacing(8)
                 .align_y(Alignment::Center),
         );
 
         // Buttons
         content = content.push(
-            row![
-                widget::button::standard("Cancel").on_press(Message::CredCancel),
-                horizontal_space(),
-                widget::button::suggested("Connect").on_press(Message::CredConnect),
-            ]
-            .spacing(8)
-            .align_y(Alignment::Center),
+            Row::new()
+                .push(widget::button::standard("Cancel").on_press(Message::CredCancel))
+                .push(hspace())
+                .push(widget::button::suggested("Connect").on_press(Message::CredConnect))
+                .spacing(8)
+                .align_y(Alignment::Center),
         );
 
-        content
+        content.into()
     }
 }
 
