@@ -30,7 +30,7 @@ A Tailscale VPN status and control applet for the [COSMIC desktop environment](h
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) toolchain (1.75+)
+- [Rust](https://rustup.rs/) toolchain (1.93+)
 - [just](https://github.com/casey/just) command runner
 - [Tailscale](https://tailscale.com/download/linux) installed and configured
 - System libraries:
