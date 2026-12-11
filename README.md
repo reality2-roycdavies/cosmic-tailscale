@@ -8,10 +8,18 @@ A Tailscale VPN status and control applet for the [COSMIC desktop environment](h
 
 ## Features
 
-- **Native COSMIC Panel Applet**: Integrates directly into the COSMIC panel
-- **Connection Status**: Icon reflects Tailscale connection state (connected/disconnected)
-- **Quick Controls**: Click the applet for Tailscale status and controls
+- **Native COSMIC Panel Applet**: Integrates directly into the COSMIC panel; the icon shows disconnected, connected, or connected through an exit node
+- **Connect / disconnect** with one toggle, and a guided **login** that opens the sign-in page in your browser
+- **Exit nodes**: pick one of your own, Tailscale's recommended one, or a Mullvad location (grouped by city, searchable); allow local network access; offer this device as an exit node
+- **Devices**: scrollable, searchable list with offline devices folded away. Each device has a page with its addresses (click to copy), direct/relayed connection, traffic, last seen, key expiry, owner and tags, plus **ping**
+- **Service shortcuts**: SSH, VNC, RDP, NoMachine and web servers found on a device get one-click launch buttons (all devices are checked in parallel, only while the popup is open)
+- **Taildrop**: send files to a device from its page; get notified of incoming files and save them to Downloads, automatically if you like
+- **Accounts**: switch between logged-in accounts or add another
+- **Preferences**: MagicDNS, subnet routes, block incoming connections, Tailscale SSH server
+- **Warnings**: Tailscale's health warnings and available updates are shown in the popup
+- **Permission help**: if your user is not the Tailscale operator the applet says so and offers a one-click fix (runs `tailscale set --operator=$USER` once through polkit) instead of failing silently
 - **Settings Page**: Configurable via the unified COSMIC applet settings app
+- `cosmic-tailscale --status` prints what the applet knows, for troubleshooting
 
 ## Screenshots
 

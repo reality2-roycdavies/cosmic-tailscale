@@ -38,13 +38,18 @@ install-local:
     set -e
 
     echo "Stopping any running instances..."
-    pkill -x "cosmic-tailscale" 2>/dev/null || true
+    # pkill -x compares against the kernel's process name, which is cut to 15 characters
+    pkill -x "$(printf '%.15s' 'cosmic-tailscale')" 2>/dev/null || true
     sleep 1
 
     # Install binary
     mkdir -p ~/.local/bin
     rm -f ~/.local/bin/{{name}}
     cp target/release/{{name}} ~/.local/bin/
+
+    # The panel restarts a stopped applet at once, possibly before the new
+    # binary was in place, so stop it again now that it is.
+    pkill -x "$(printf '%.15s' '{{name}}')" 2>/dev/null || true
 
     # Install desktop entry
     mkdir -p ~/.local/share/applications
@@ -57,6 +62,7 @@ install-local:
     cp resources/{{appid}}-symbolic.svg ~/.local/share/icons/hicolor/symbolic/apps/
     cp resources/{{appid}}-connected-symbolic.svg ~/.local/share/icons/hicolor/symbolic/apps/
     cp resources/{{appid}}-disconnected-symbolic.svg ~/.local/share/icons/hicolor/symbolic/apps/
+    cp resources/{{appid}}-exit-symbolic.svg ~/.local/share/icons/hicolor/symbolic/apps/
     cp resources/{{appid}}-nomachine.svg ~/.local/share/icons/hicolor/scalable/apps/
     cp resources/{{appid}}-realvnc.svg ~/.local/share/icons/hicolor/scalable/apps/
     cp resources/{{appid}}-vnc.svg ~/.local/share/icons/hicolor/scalable/apps/
@@ -76,6 +82,7 @@ uninstall-local:
     rm -f ~/.local/share/icons/hicolor/symbolic/apps/{{appid}}-symbolic.svg
     rm -f ~/.local/share/icons/hicolor/symbolic/apps/{{appid}}-connected-symbolic.svg
     rm -f ~/.local/share/icons/hicolor/symbolic/apps/{{appid}}-disconnected-symbolic.svg
+    rm -f ~/.local/share/icons/hicolor/symbolic/apps/{{appid}}-exit-symbolic.svg
     rm -f ~/.local/share/icons/hicolor/scalable/apps/{{appid}}-nomachine.svg
     rm -f ~/.local/share/icons/hicolor/scalable/apps/{{appid}}-realvnc.svg
     rm -f ~/.local/share/icons/hicolor/scalable/apps/{{appid}}-vnc.svg

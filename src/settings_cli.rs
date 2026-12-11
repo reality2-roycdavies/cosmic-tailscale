@@ -1,6 +1,9 @@
 //! CLI settings protocol for cosmic-applet-settings hub integration.
 
-use crate::tailscale;
+use crate::config::{AppConfig, AppOption};
+use crate::tailscale::{self, Pref};
+
+const ADMIN_CONSOLE: &str = "https://login.tailscale.com/admin/machines";
 
 pub fn describe() {
     let prefs = match tailscale::get_prefs() {
@@ -10,10 +13,28 @@ pub fn describe() {
             std::process::exit(1);
         }
     };
+    let config = AppConfig::load();
+
+    let pref_item = |pref: Pref| {
+        serde_json::json!({
+            "type": "toggle",
+            "key": pref.key(),
+            "label": pref.label(),
+            "value": pref.get(&prefs)
+        })
+    };
+    let option_item = |option: AppOption| {
+        serde_json::json!({
+            "type": "toggle",
+            "key": option.key(),
+            "label": option.label(),
+            "value": option.get(&config)
+        })
+    };
 
     let schema = serde_json::json!({
         "title": "Tailscale Settings",
-        "description": "Basic Tailscale preferences. Use the Admin Console for advanced settings.",
+        "description": "Tailscale preferences for this device. Use the Admin Console for tailnet-wide settings.",
         "sections": [
             {
                 "title": "Account",
@@ -29,19 +50,22 @@ pub fn describe() {
             {
                 "title": "Network",
                 "items": [
-                    {
-                        "type": "toggle",
-                        "key": "accept_dns",
-                        "label": "Accept DNS",
-                        "value": prefs.accept_dns
-                    },
-                    {
-                        "type": "toggle",
-                        "key": "accept_routes",
-                        "label": "Accept Routes",
-                        "value": prefs.accept_routes
-                    }
+                    pref_item(Pref::AcceptDns),
+                    pref_item(Pref::AcceptRoutes),
+                    pref_item(Pref::ShieldsUp),
+                    pref_item(Pref::RunSsh)
                 ]
+            },
+            {
+                "title": "Exit node",
+                "items": [
+                    pref_item(Pref::ExitNodeAllowLan),
+                    pref_item(Pref::AdvertiseExitNode)
+                ]
+            },
+            {
+                "title": "Applet",
+                "items": AppOption::ALL.map(option_item)
             }
         ],
         "actions": [
@@ -54,44 +78,37 @@ pub fn describe() {
 }
 
 pub fn set(key: &str, value: &str) {
-    let result = match key {
-        "accept_dns" => set_bool("accept-dns", value),
-        "accept_routes" => set_bool("accept-routes", value),
-        _ => Err(format!("Unknown key: {key}")),
+    let value = match serde_json::from_str::<bool>(value) {
+        Ok(v) => v,
+        Err(e) => return print_response(false, &format!("Invalid boolean: {e}")),
     };
 
-    match result {
-        Ok(msg) => print_response(true, &msg),
-        Err(e) => print_response(false, &e),
+    if let Some(pref) = Pref::ALL.into_iter().find(|p| p.key() == key) {
+        match tailscale::set_pref(pref, value) {
+            Ok(()) => print_response(true, &format!("Updated: {}", pref.label())),
+            Err(e) => print_response(false, &e.to_string()),
+        }
+    } else if let Some(option) = AppOption::ALL.into_iter().find(|o| o.key() == key) {
+        let mut config = AppConfig::load();
+        option.set(&mut config, value);
+        config.save();
+        print_response(true, &format!("Updated: {}", option.label()));
+    } else {
+        print_response(false, &format!("Unknown key: {key}"));
     }
 }
 
 pub fn action(id: &str) {
     match id {
         "open_admin_console" => {
-            use std::process::Command;
-            match Command::new("xdg-open")
-                .arg("https://login.tailscale.com/admin/machines")
-                .spawn()
-            {
-                Ok(_) => print_response(true, "Opened admin console"),
-                Err(e) => print_response(false, &format!("Failed to open: {e}")),
-            }
+            crate::launch::open_url(ADMIN_CONSOLE);
+            print_response(true, "Opened admin console");
         }
         "reload" => {
             // Just re-describe will refresh
             print_response(true, "Settings reloaded");
         }
         _ => print_response(false, &format!("Unknown action: {id}")),
-    }
-}
-
-fn set_bool(flag: &str, value: &str) -> Result<String, String> {
-    match serde_json::from_str::<bool>(value) {
-        Ok(v) => tailscale::set_bool_pref(flag, v)
-            .map(|_| format!("Updated {flag}"))
-            .map_err(|e| e),
-        Err(e) => Err(format!("Invalid boolean: {e}")),
     }
 }
 

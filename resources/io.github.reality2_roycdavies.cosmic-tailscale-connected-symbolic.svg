@@ -1,15 +1,18 @@
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Tailscale 3x3 dot grid: connected state - 4 bright dots -->
-  <!-- Top row: muted -->
-  <circle cx="4" cy="4" r="1.6" fill="currentColor" opacity="0.35"/>
-  <circle cx="8" cy="4" r="1.6" fill="currentColor" opacity="0.35"/>
-  <circle cx="12" cy="4" r="1.6" fill="currentColor" opacity="0.35"/>
-  <!-- Middle row: bright -->
-  <circle cx="4" cy="8" r="1.6" fill="currentColor"/>
-  <circle cx="8" cy="8" r="1.6" fill="currentColor"/>
-  <circle cx="12" cy="8" r="1.6" fill="currentColor"/>
-  <!-- Bottom row: left muted, center bright, right muted -->
-  <circle cx="4" cy="12" r="1.6" fill="currentColor" opacity="0.35"/>
-  <circle cx="8" cy="12" r="1.6" fill="currentColor"/>
-  <circle cx="12" cy="12" r="1.6" fill="currentColor" opacity="0.35"/>
+  <!-- Tailscale dot grid in the style of the COSMIC status icons: solid
+       shapes that fill the canvas, inactive parts at 35% opacity. -->
+  <g fill="currentColor" opacity="0.35">
+    <circle cx="3" cy="3" r="1.75"/>
+    <circle cx="8" cy="3" r="1.75"/>
+    <circle cx="13" cy="3" r="1.75"/>
+    <circle cx="3" cy="13" r="1.75"/>
+    <circle cx="13" cy="13" r="1.75"/>
+  </g>
+  <!-- Connected: the "T" is lit -->
+  <g fill="currentColor">
+    <circle cx="3" cy="8" r="1.75"/>
+    <circle cx="8" cy="8" r="1.75"/>
+    <circle cx="13" cy="8" r="1.75"/>
+    <circle cx="8" cy="13" r="1.75"/>
+  </g>
 </svg>

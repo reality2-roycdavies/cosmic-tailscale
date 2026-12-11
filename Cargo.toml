@@ -23,6 +23,8 @@ path = "src/main.rs"
 libcosmic = { git = "https://github.com/pop-os/libcosmic.git", default-features = false, features = [
     "applet",
     "tokio",
+    # File chooser for sending files with Taildrop
+    "xdg-portal",
 ] }
 
 # Async runtime

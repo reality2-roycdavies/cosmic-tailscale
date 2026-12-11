@@ -1,15 +1,13 @@
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Tailscale 3x3 dot grid: disconnected state - all dots same gray -->
-  <!-- Top row -->
-  <circle cx="4" cy="4" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="8" cy="4" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="12" cy="4" r="1.6" fill="currentColor" opacity="0.4"/>
-  <!-- Middle row -->
-  <circle cx="4" cy="8" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="8" cy="8" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="12" cy="8" r="1.6" fill="currentColor" opacity="0.4"/>
-  <!-- Bottom row -->
-  <circle cx="4" cy="12" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="8" cy="12" r="1.6" fill="currentColor" opacity="0.4"/>
-  <circle cx="12" cy="12" r="1.6" fill="currentColor" opacity="0.4"/>
+  <!-- Disconnected: the grid struck through, as COSMIC's own
+       "disconnected" status icons are. The dots under the strike are left out. -->
+  <g fill="currentColor">
+    <circle cx="8" cy="3" r="1.75"/>
+    <circle cx="13" cy="3" r="1.75"/>
+    <circle cx="3" cy="8" r="1.75"/>
+    <circle cx="13" cy="8" r="1.75"/>
+    <circle cx="3" cy="13" r="1.75"/>
+    <circle cx="8" cy="13" r="1.75"/>
+  </g>
+  <path d="M14.357 12.9516L3.04825 1.64285C2.65889 1.2535 2.02764 1.25348 1.63829 1.64284C1.24894 2.03219 1.24893 2.66346 1.63828 3.05281L12.947 14.3616C13.3364 14.7509 13.9677 14.7509 14.357 14.3616C14.7464 13.9722 14.7464 13.341 14.357 12.9516Z" fill="currentColor"/>
 </svg>
