@@ -3,7 +3,7 @@
 A Tailscale VPN status and control applet for the [COSMIC desktop environment](https://system76.com/cosmic) on Linux.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Rust](https://img.shields.io/badge/rust-2021-orange.svg)
+![Rust](https://img.shields.io/badge/rust-1.93%2B-orange.svg)
 ![COSMIC](https://img.shields.io/badge/desktop-COSMIC-purple.svg)
 
 ## Features
@@ -18,13 +18,13 @@ A Tailscale VPN status and control applet for the [COSMIC desktop environment](h
 - **Preferences**: MagicDNS, subnet routes, block incoming connections, Tailscale SSH server
 - **Warnings**: Tailscale's health warnings and available updates are shown in the popup
 - **Permission help**: if your user is not the Tailscale operator the applet says so and offers a one-click fix (runs `tailscale set --operator=$USER` once through polkit) instead of failing silently
-- **Settings Page**: Configurable via the unified COSMIC applet settings app
+- **Settings Page**: Configurable via [COSMIC Extras](https://github.com/reality2-roycdavies/cosmic-applet-settings)
 - `cosmic-tailscale --status` prints what the applet knows, for troubleshooting
 
 ## Screenshots
 
-![Tailscale settings in cosmic-applet-settings hub](screenshots/settings-inline.png)
-*Tailscale settings in the cosmic-applet-settings hub*
+![Tailscale settings in COSMIC Extras](screenshots/settings-inline.png)
+*Tailscale settings in COSMIC Extras*
 
 ## Installation
 
@@ -81,11 +81,11 @@ just uninstall-local
 
 ## Related COSMIC Applets
 
-This is part of a suite of custom applets for the COSMIC desktop, configurable via the [unified settings app](https://github.com/reality2-roycdavies/cosmic-applet-settings):
+These applets can share one settings window through [COSMIC Extras](https://github.com/reality2-roycdavies/cosmic-applet-settings).
 
 | Applet | Description |
 |--------|-------------|
-| **[cosmic-applet-settings](https://github.com/reality2-roycdavies/cosmic-applet-settings)** | Unified settings app for the applet suite |
+| **[COSMIC Extras](https://github.com/reality2-roycdavies/cosmic-applet-settings)** | Settings for community applets |
 | **[cosmic-runkat](https://github.com/reality2-roycdavies/cosmic-runkat)** | Animated running cat CPU indicator for the panel |
 | **[cosmic-bing-wallpaper](https://github.com/reality2-roycdavies/cosmic-bing-wallpaper)** | Daily Bing wallpaper manager with auto-update |
 | **[cosmic-pie-menu](https://github.com/reality2-roycdavies/cosmic-pie-menu)** | Radial/pie menu app launcher with gesture support |
